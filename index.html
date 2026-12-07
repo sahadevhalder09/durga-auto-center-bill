@@ -54,7 +54,9 @@ table.h th{background:#f4f5f7}
 #bill .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;font-size:10.5px;line-height:1.45;border-top:1.5px solid #000;padding-top:6px}
 #bill .ft .sg{text-align:right;font-size:11px}
 #bill .ft .sg b{font:italic 900 14px 'Arial Black',Arial,sans-serif;text-transform:uppercase}
-#bill .ft .sg div{margin-top:30px}
+#bill .ft .sg{position:relative;padding-left:20px}
+#bill .ft .sg div{margin-top:88px}
+#bill .seal{position:absolute;right:78px;top:14px;transform:rotate(-14deg);opacity:.88}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 @media print{
  body{background:#fff}header,.no-print,.panel{display:none!important}
@@ -128,7 +130,8 @@ table.h th{background:#f4f5f7}
   <button class="btn gr" onclick="save(true)">💾 Save &amp; Print</button>
   <button class="btn" onclick="save(false)">Save</button>
   <button class="btn alt" onclick="window.print()">🖨️ Print only</button>
-  <button class="btn alt" onclick="wa()">WhatsApp text</button>
+  <button class="btn gr" onclick="sendPDF(this)">📄 Send PDF on WhatsApp</button>
+  <button class="btn gy sm" onclick="wa()">WhatsApp text only</button>
   <button class="btn gy" onclick="newBill()">New bill</button>
  </div>
  <div id="bill"></div>
@@ -248,13 +251,13 @@ function billHTML(b){
  <div class="wd">TOTAL AMOUNT : Rupees ${words(b.total)} only</div>
  <div class="pd"><span>Paid (${esc(b.mode)}): <b>${inr(b.paid)}</b></span>${b.due>0?`<span><b>Balance Due: ${inr(b.due)}</b></span>`:'<span><b>PAID</b></span>'}</div>
  ${b.remark?`<div style="margin-top:4px;font-size:11px"><b>Note:</b> ${esc(b.remark)}</div>`:''}
- <div class="ft"><div>E. &amp; O. E.<br>1. Vehicle parked at owner's risk.<br>${esc(shop.note)}</div><div class="sg">For <b>${esc(shop.name)}</b><div>Authorised Signatory</div></div></div>`}
+ <div class="ft"><div>E. &amp; O. E.<br>1. Vehicle parked at owner's risk.<br>${esc(shop.note)}</div><div class="sg">For <b>${esc(shop.name)}</b>${seal()}<div>Authorised Signatory</div></div></div>`}
 
-function save(print){const b=data();
+function save(print,quiet){const b=data();
  if(!b.items.length){alert('Please add at least one item.');return}
  if(!curId){curId=Date.now();curNo=nextNo();LS.set('dac_counter',LS.get('dac_counter',0)+1);b.id=curId;b.no=curNo;bills.unshift(b)}
  else{b.id=curId;b.no=curNo;const i=bills.findIndex(x=>x.id===curId);if(i>=0)bills[i]=b;else bills.unshift(b)}
- LS.set('dac_bills',bills);draw();if(print)setTimeout(()=>window.print(),100);else alert('Saved: '+curNo)}
+ LS.set('dac_bills',bills);draw();if(print)setTimeout(()=>window.print(),100);else if(!quiet)alert('Saved: '+curNo)}
 
 function newBill(){curId=null;curNo=nextNo();['cName','cPhone','bModel','bReg','bKm','remark','paid'].forEach(i=>$(i).value='');
  $('bDate').value=today();$('disc').value=0;$('gst').value=0;$('mode').value='Cash';items=[{d:'',t:'Part',q:1,r:''}];rows()}
@@ -292,7 +295,7 @@ function pf(b){pFilter=b.dataset.f;document.querySelectorAll('.chip[data-f]').fo
 function toggleMg(){mg=!mg;$('pbox').classList.toggle('mgmt',mg);$('newItem').classList.toggle('hide',!mg);$('mgBtn').classList.toggle('on',mg)}
 function pgrid(){const q=$('pq').value.toLowerCase();
  $('pgrid').innerHTML=cat.filter(c=>(pFilter==='All'||c.type===pFilter)&&c.name.toLowerCase().includes(q)).map(c=>`<div class="it" onclick="pick(${c.id})">
-  <div class="ph">${c.img?`<img src="${c.img}">`:'<span style="font-size:12px;color:#999">📷 No photo</span>'}</div><div class="nm">${esc(c.name)}</div><div class="tp">${c.type==='Labour'?'Work':'Part'}${c.rate?' · ₹'+c.rate:''}</div>
+  <div class="ph">${phoTag(c)}</div><div class="nm">${esc(c.name)}</div><div class="tp">${c.type==='Labour'?'Work':'Part'}${c.rate?' · ₹'+c.rate:''}</div>
   <div class="mg" onclick="event.stopPropagation()"><label>📷 Photo<input type="file" accept="image/*" class="hide" onchange="setImg(${c.id},this)"></label>
   <input type="number" placeholder="Rate ₹" value="${c.rate}" onchange="setRate(${c.id},this.value)"><button onclick="delCat(${c.id})">🗑 Remove</button></div></div>`).join('')||'<p style="color:#888">Nothing found</p>'}
 function pick(id){if(mg)return;const c=cat.find(x=>x.id===id);if(!c)return;
@@ -311,6 +314,47 @@ async function bulkImg(inp){let n=0;for(const f of inp.files){const img=await re
  const nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();const ex=cat.find(x=>x.name.toLowerCase()===nm.toLowerCase());
  if(ex)ex.img=img;else cat.unshift({id:Date.now()+n,name:nm,type:'Part',emo:'',rate:'',img});n++}
  saveCat();pgrid();alert(n+' photos added')}
+
+/* ===== Round seal (mohor) ===== */
+function seal(){const n=esc(shop.name).toUpperCase(),fs=Math.min(8.2,8.2*17/Math.max(n.length,1));
+ return `<svg class="seal" viewBox="0 0 110 110" width="88" height="88" xmlns="http://www.w3.org/2000/svg"><defs><path id="sT" d="M 19,55 A 36,36 0 0 1 91,55"/><path id="sB" d="M 9,55 A 46,46 0 0 0 101,55"/></defs>
+ <g fill="none" stroke="#1b3a9a"><circle cx="55" cy="55" r="52" stroke-width="3"/><circle cx="55" cy="55" r="47.5" stroke-width="1"/><circle cx="55" cy="55" r="28" stroke-width="1"/></g>
+ <g fill="#1b3a9a" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+ <text font-size="${fs}" letter-spacing=".6"><textPath href="#sT" startOffset="50%">${n}</textPath></text>
+ <text font-size="5.6" letter-spacing=".6"><textPath href="#sB" startOffset="50%">★ BIKE SERVICE ★</textPath></text>
+ <text x="55" y="53" font-size="13">★</text><text x="55" y="67" font-size="10.5" letter-spacing="1">D.A.C.</text></g></svg>`}
+
+/* ===== Default photos from photos/ folder ===== */
+const slug=n=>n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const EXT=['jpg','jpeg','png','webp'];
+function phErr(im){const i=+im.dataset.e+1;if(i<EXT.length){im.dataset.e=i;im.src='photos/'+im.dataset.s+'.'+EXT[i]}else im.outerHTML='<span style="font-size:12px;color:#999">📷 No photo</span>'}
+const phoTag=c=>c.img?`<img src="${c.img}">`:`<img data-s="${slug(c.name)}" data-e="0" src="photos/${slug(c.name)}.jpg" onerror="phErr(this)">`;
+
+/* ===== PDF on WhatsApp ===== */
+const ld=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+async function makePDF(){
+ if(!window.html2canvas)await ld('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+ if(!window.jspdf)await ld('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+ const cv=await html2canvas($('bill'),{scale:2,backgroundColor:'#ffffff',useCORS:true});
+ const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a5'});
+ let w=138,h=w*cv.height/cv.width;if(h>200){w=w*200/h;h=200}
+ pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(148-w)/2,5,w,h);
+ return pdf.output('blob')}
+async function sendPDF(btn){
+ const b=data();if(!b.items.length){alert('Please add at least one item.');return}
+ if(!curId)save(false,true);
+ const old=btn.textContent;btn.textContent='⏳ Making PDF...';btn.disabled=true;
+ try{
+  const blob=await makePDF(),name=(curNo||'Bill')+'.pdf',file=new File([blob],name,{type:'application/pdf'});
+  const txt=`${shop.name} - Bill ${curNo}\nTotal: ₹${b.total}`+(b.due>0?` (Due ₹${b.due})`:' (Paid)');
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:name,text:txt});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  const p=b.phone.replace(/\D/g,'');
+  window.open('https://wa.me/'+(p.length===10?'91'+p:p)+'?text='+encodeURIComponent(txt),'_blank');
+  alert('PDF downloaded ('+name+').\nWhatsApp chat khulbe - 📎 (attach) > Document diye ei PDF ta pathan.');
+ }catch(e){alert('PDF banano gelo na. Internet ache kina dekhun.\n'+e.message)}
+ finally{btn.textContent=old;btn.disabled=false}}
 
 newBill();
 </script>
