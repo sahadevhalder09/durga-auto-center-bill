@@ -29,24 +29,32 @@ table.h{width:100%;border-collapse:collapse;font-size:13px}
 table.h th,table.h td{padding:7px;border-bottom:1px solid #e3e6ea;text-align:left}
 table.h th{background:#f4f5f7}
 .due{color:#b3261e;font-weight:600}
-/* ===== BILL ===== */
-#bill{background:#fff;padding:26px 30px;min-height:600px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:13px;color:#000}
-#bill .top{display:flex;justify-content:space-between;border-bottom:3px solid #b3261e;padding-bottom:8px;margin-bottom:10px}
-#bill .shop{font-size:26px;font-weight:800;color:#b3261e;letter-spacing:.5px}
-#bill .sub{font-size:12px;color:#333;line-height:1.5}
-#bill .inv{text-align:right}#bill .inv b{font-size:18px}
-#bill .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin:8px 0 12px;font-size:13px}
-#bill table{width:100%;border-collapse:collapse}
-#bill th{background:#b3261e;color:#fff;padding:6px;font-size:12px;text-align:left}
-#bill td{padding:6px;border-bottom:1px solid #ddd}
-#bill .r{text-align:right}
-#bill .sum{margin-left:auto;width:270px;margin-top:10px}
-#bill .sum div{display:flex;justify-content:space-between;padding:3px 0}
-#bill .sum .gt{border-top:2px solid #000;font-weight:800;font-size:16px;margin-top:3px;padding-top:5px}
-#bill .words{margin-top:10px;font-style:italic;font-size:12px}
-#bill .foot{display:flex;justify-content:space-between;margin-top:46px;font-size:12px}
-#bill .stamp{display:inline-block;border:2px solid #2f855a;color:#2f855a;padding:2px 10px;font-weight:700;transform:rotate(-6deg);margin-top:8px}
-#bill .stamp.d{border-color:#b3261e;color:#b3261e}
+/* ===== BILL (memo style) ===== */
+#bill{background:#fff;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.25);color:#000;font-size:12px;max-width:620px;width:100%;margin:0 auto;min-height:880px;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif}
+#bill .hd{display:flex;justify-content:space-between;align-items:flex-start}
+#bill .hd .t{flex:1;text-align:center;font-weight:700;text-decoration:underline;font-size:12px;padding-left:90px}
+#bill .hd .m{width:90px;text-align:right;font-weight:700;font-size:12px;line-height:1.3}
+#bill .nm{text-align:center;font:italic 900 40px/1.05 'Arial Black',Impact,Arial,sans-serif;letter-spacing:1px;margin:2px 0 4px;text-transform:uppercase}
+#bill .tg{border:2px solid #000;border-left:0;border-right:0;text-align:center;font-weight:800;font-size:13px;padding:3px;letter-spacing:.5px;text-transform:uppercase}
+#bill .ad{text-align:center;font-size:12px;margin:5px 0 12px}
+#bill .ln{display:flex;gap:14px;align-items:flex-end;margin-bottom:9px;font-size:13px}
+#bill .ln .f{display:flex;align-items:flex-end;flex:1}
+#bill .ln .f i{font-style:normal;white-space:nowrap;margin-right:5px}
+#bill .ln .f span{flex:1;border-bottom:1px dotted #000;min-height:16px;padding:0 3px;font-weight:700}
+#bill .tbw{flex:1;display:flex;flex-direction:column;margin-top:4px}
+#bill table{width:100%;border-collapse:collapse;border:1.5px solid #000;flex:1;table-layout:fixed}
+#bill th{border:1px solid #000;padding:4px 2px;font-weight:600;font-size:11px;letter-spacing:.5px;text-align:center}
+#bill td{padding:4px 5px;border-left:1px solid #000;border-right:1px solid #000;vertical-align:top;font-size:12.5px}
+#bill td.c{text-align:center}#bill td.r{text-align:right}
+#bill tr.fill td{height:100%}
+#bill tfoot td{border-top:1.5px solid #000;font-weight:700;padding:5px}
+#bill tfoot tr.big td{font-size:15px}
+#bill .wd{border-bottom:1px dotted #000;margin-top:10px;padding-bottom:2px;font-size:13px;font-weight:700}
+#bill .pd{font-size:12px;margin-top:4px;display:flex;justify-content:space-between}
+#bill .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;font-size:10.5px;line-height:1.45;border-top:1.5px solid #000;padding-top:6px}
+#bill .ft .sg{text-align:right;font-size:11px}
+#bill .ft .sg b{font:italic 900 14px 'Arial Black',Arial,sans-serif;text-transform:uppercase}
+#bill .ft .sg div{margin-top:30px}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 @media print{
  body{background:#fff}header,.no-print,.panel{display:none!important}
@@ -145,6 +153,7 @@ table.h th{background:#f4f5f7}
  <div class="card">
   <h3>Shop details (printed on every bill)</h3>
   <label>Shop name</label><input id="sName" style="margin-bottom:8px">
+  <label>Tagline (under shop name)</label><input id="sTag" style="margin-bottom:8px" placeholder="TWO WHEELER SERVICE &amp; REPAIRING">
   <label>Address</label><textarea id="sAddr" rows="2" style="margin-bottom:8px"></textarea>
   <div class="g2" style="margin-bottom:8px">
    <div><label>Phone</label><input id="sPhone"></div>
@@ -181,7 +190,7 @@ table.h th{background:#f4f5f7}
 <script>
 const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
-let shop=LS.get('dac_shop',{name:'Durga Auto Center',addr:'',phone:'',gstin:'',note:'Thank you! Visit again.'});
+let shop=LS.get('dac_shop',{name:'Durga Auto Center',tag:'TWO WHEELER SERVICE & REPAIRING',addr:'',phone:'',gstin:'',note:'Thank you! Visit again.'});
 let bills=LS.get('dac_bills',[]);
 let items=[],curId=null,curNo='';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -197,7 +206,7 @@ function words(n){n=Math.round(n);if(n<=0)return'Zero';
  if(cr)s+=three(cr)+' Crore ';if(la)s+=two(la)+' Lakh ';if(th)s+=two(th)+' Thousand ';if(n)s+=three(n);return s.trim()}
 
 function tab(t){['new','his','set'].forEach(x=>{$('v-'+x).classList.toggle('hide',x!==t);$('t-'+x).classList.toggle('on',x===t)});
- if(t==='his')hist();if(t==='set'){$('sName').value=shop.name;$('sAddr').value=shop.addr;$('sPhone').value=shop.phone;$('sGst').value=shop.gstin;$('sNote').value=shop.note}}
+ if(t==='his')hist();if(t==='set'){$('sName').value=shop.name;$('sTag').value=shop.tag||'';$('sAddr').value=shop.addr;$('sPhone').value=shop.phone;$('sGst').value=shop.gstin;$('sNote').value=shop.note}}
 
 function addRow(d='',t='Part',q=1,r=''){items.push({d,t,q,r});rows()}
 function delRow(i){items.splice(i,1);if(!items.length)items.push({d:'',t:'Part',q:1,r:''});rows()}
@@ -221,22 +230,25 @@ function data(){const c=calc();return{id:curId,no:curNo,date:$('bDate').value,na
 
 function draw(){const b=data();$('sTot').textContent=inr(b.total);$('sDue').textContent=inr(b.due);$('bill').innerHTML=billHTML(b)}
 function billHTML(b){
- const r=b.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.d)} <small style="color:#666">${i.t==='Labour'?'(Labour)':''}</small></td><td class="r">${+i.q}</td><td class="r">${inr(+i.r)}</td><td class="r">${inr((+i.q||0)*(+i.r||0))}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:#999;padding:20px">No items yet</td></tr>';
- return `<div class="top"><div><div class="shop">${esc(shop.name)}</div><div class="sub">${esc(shop.addr).replace(/\n/g,'<br>')}${shop.phone?'<br>Phone: '+esc(shop.phone):''}${shop.gstin?'<br>GSTIN: '+esc(shop.gstin):''}</div></div>
- <div class="inv"><b>${b.gp>0?'TAX INVOICE':'BILL / CASH MEMO'}</b><div class="sub">No: <b>${esc(b.no||curNo||'—')}</b><br>Date: ${fmtD(b.date)}</div></div></div>
- <div class="meta"><div><b>Customer:</b> ${esc(b.name)||'—'}</div><div><b>Bike:</b> ${esc(b.model)||'—'}</div>
- <div><b>Phone:</b> ${esc(b.phone)||'—'}</div><div><b>Reg. No:</b> ${esc(b.reg)||'—'}</div><div></div><div><b>KM:</b> ${esc(b.km)||'—'}</div></div>
- <table><thead><tr><th style="width:30px">#</th><th>Description</th><th class="r" style="width:50px">Qty</th><th class="r" style="width:90px">Rate</th><th class="r" style="width:100px">Amount</th></tr></thead><tbody>${r}</tbody></table>
- <div class="sum"><div><span>Subtotal</span><span>${inr(b.sub)}</span></div>
- ${b.disc?`<div><span>Discount</span><span>- ${inr(b.disc)}</span></div>`:''}
- ${b.gp?`<div><span>GST @ ${b.gp}%</span><span>${inr(b.gst)}</span></div>`:''}
- <div class="gt"><span>TOTAL</span><span>${inr(b.total)}</span></div>
- <div><span>Paid (${esc(b.mode)})</span><span>${inr(b.paid)}</span></div>
- ${b.due>0?`<div class="due"><span>Balance Due</span><span>${inr(b.due)}</span></div>`:''}</div>
- <div class="words">Rupees ${words(b.total)} only</div>
- ${b.total>0?`<div class="stamp ${b.due>0?'d':''}">${b.due>0?'BALANCE DUE':'PAID'}</div>`:''}
- ${b.remark?`<div style="margin-top:10px"><b>Note:</b> ${esc(b.remark)}</div>`:''}
- <div class="foot"><div>${esc(shop.note)}</div><div style="text-align:center;border-top:1px solid #000;padding-top:4px;min-width:170px">For ${esc(shop.name)}<br><small>Authorised Signature</small></div></div>`}
+ const rp=n=>Math.floor(n+1e-9),pp=n=>String(Math.round((n-Math.floor(n+1e-9))*100)).padStart(2,'0');
+ const row=(l,v,cls)=>`<tr class="${cls||''}"><td colspan="4" style="text-align:right">${l}</td><td class="r">${rp(v)}</td><td class="c">${pp(v)}</td></tr>`;
+ const r=b.items.map((i,n)=>{const a=(+i.q||0)*(+i.r||0);return `<tr><td class="c">${n+1}</td><td>${esc(i.d)}</td><td class="c">${+i.q}</td><td class="r">${(+i.r)%1?(+i.r).toFixed(2):+i.r}</td><td class="r">${rp(a)}</td><td class="c">${pp(a)}</td></tr>`}).join('');
+ const mob=shop.phone?'Mob.: '+esc(shop.phone):'';
+ return `<div class="hd"><div class="t">${b.gp>0?'TAX INVOICE':'BILL / CASH MEMO'}</div><div class="m">${mob}</div></div>
+ <div class="nm">${esc(shop.name)}</div>
+ ${shop.tag?`<div class="tg">${esc(shop.tag)}</div>`:'<div class="tg" style="border-width:2px 0 0;padding:0"></div>'}
+ <div class="ad">${esc(shop.addr).replace(/\n/g,', ')}${shop.gstin?' &nbsp;|&nbsp; GSTIN: '+esc(shop.gstin):''}</div>
+ <div class="ln"><div class="f" style="flex:1.2"><i>Bill No.</i><span>${esc(b.no||curNo||'')}</span></div><div class="f"><i>Date</i><span>${fmtD(b.date)}</span></div></div>
+ <div class="ln"><div class="f"><i>To,</i><span>${esc(b.name)}${b.phone?' &nbsp;('+esc(b.phone)+')':''}</span></div></div>
+ <div class="ln"><div class="f"><i>Vehicle No.</i><span>${esc(b.reg)}</span></div><div class="f"><i>Type</i><span>${esc(b.model)}</span></div><div class="f"><i>Meter Reading</i><span>${esc(b.km)}</span></div></div>
+ <div class="tbw"><table><colgroup><col style="width:46px"><col><col style="width:38px"><col style="width:62px"><col style="width:58px"><col style="width:34px"></colgroup>
+ <thead><tr><th rowspan="2">S.No.</th><th rowspan="2">PARTICULARS</th><th rowspan="2">Qty</th><th rowspan="2">Rate</th><th colspan="2">Amount</th></tr><tr><th>Rs.</th><th>P.</th></tr></thead>
+ <tbody>${r}<tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+ <tfoot>${(b.disc||b.gp)?row('Subtotal',b.sub):''}${b.disc?row('Discount (-)',b.disc):''}${b.gp?row('GST @ '+b.gp+'%',b.gst):''}${row('TOTAL',b.total,'big')}</tfoot></table></div>
+ <div class="wd">TOTAL AMOUNT : Rupees ${words(b.total)} only</div>
+ <div class="pd"><span>Paid (${esc(b.mode)}): <b>${inr(b.paid)}</b></span>${b.due>0?`<span><b>Balance Due: ${inr(b.due)}</b></span>`:'<span><b>PAID</b></span>'}</div>
+ ${b.remark?`<div style="margin-top:4px;font-size:11px"><b>Note:</b> ${esc(b.remark)}</div>`:''}
+ <div class="ft"><div>E. &amp; O. E.<br>1. Vehicle parked at owner's risk.<br>${esc(shop.note)}</div><div class="sg">For <b>${esc(shop.name)}</b><div>Authorised Signatory</div></div></div>`}
 
 function save(print){const b=data();
  if(!b.items.length){alert('Please add at least one item.');return}
@@ -262,7 +274,7 @@ function csv(){const h=['Bill No','Date','Customer','Phone','Bike','Reg No','KM'
  const rows=bills.map(b=>[b.no,b.date,b.name,b.phone,b.model,b.reg,b.km,b.items.map(i=>i.d+' x'+i.q).join('; '),b.sub,b.disc,Math.round(b.gst),b.total,b.paid,b.due,b.mode].map(q).join(','));
  dl('﻿'+[h.map(q).join(','),...rows].join('\n'),'durga-bills.csv','text/csv')}
 function dl(t,n,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
-function saveShop(){shop={name:$('sName').value||'Durga Auto Center',addr:$('sAddr').value,phone:$('sPhone').value,gstin:$('sGst').value,note:$('sNote').value};LS.set('dac_shop',shop);draw();alert('Settings saved')}
+function saveShop(){shop={name:$('sName').value||'Durga Auto Center',tag:$('sTag').value,addr:$('sAddr').value,phone:$('sPhone').value,gstin:$('sGst').value,note:$('sNote').value};LS.set('dac_shop',shop);draw();alert('Settings saved')}
 function backup(){dl(JSON.stringify({shop,bills,cat,counter:LS.get('dac_counter',0)}),'durga-backup-'+today()+'.json','application/json')}
 function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);shop=d.shop;bills=d.bills;LS.set('dac_shop',shop);LS.set('dac_bills',bills);LS.set('dac_counter',d.counter||0);if(d.cat)LS.set('dac_cat',d.cat);alert('Restored');location.reload()}catch(x){alert('Invalid backup file')}};r.readAsText(f)}
 function wa(){const b=data();if(!b.items.length){alert('Add items first');return}
