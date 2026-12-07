@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durga Auto Center - Bill Generator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef0f3;color:#1d2330}
+header{background:#b3261e;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;flex:1}
+nav button{background:rgba(255,255,255,.18);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px;margin-left:4px}
+nav button.on{background:#fff;color:#b3261e;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:16px;padding:16px;max-width:1400px;margin:auto}
+.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px;color:#b3261e}
+label{display:block;font-size:12px;color:#555;margin-bottom:2px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #ccd;border-radius:6px;font-size:14px;font-family:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:grid;grid-template-columns:1fr 78px 52px 76px 28px;gap:4px;margin-bottom:5px;align-items:center}
+.row.h{font-size:11px;color:#666}
+.row .x{background:#fdd;border:0;border-radius:4px;cursor:pointer;height:32px;color:#b3261e}
+button.btn{background:#b3261e;color:#fff;border:0;padding:10px 16px;border-radius:6px;cursor:pointer;font-size:14px;margin:4px 4px 0 0}
+button.btn.alt{background:#2b6cb0}button.btn.gr{background:#2f855a}button.btn.sm{padding:5px 9px;font-size:12px}button.btn.gy{background:#718096}
+.tot{text-align:right;font-size:14px;line-height:1.8}.tot b{font-size:17px}
+.hide{display:none!important}
+table.h{width:100%;border-collapse:collapse;font-size:13px}
+table.h th,table.h td{padding:7px;border-bottom:1px solid #e3e6ea;text-align:left}
+table.h th{background:#f4f5f7}
+.due{color:#b3261e;font-weight:600}
+/* ===== BILL ===== */
+#bill{background:#fff;padding:26px 30px;min-height:600px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:13px;color:#000}
+#bill .top{display:flex;justify-content:space-between;border-bottom:3px solid #b3261e;padding-bottom:8px;margin-bottom:10px}
+#bill .shop{font-size:26px;font-weight:800;color:#b3261e;letter-spacing:.5px}
+#bill .sub{font-size:12px;color:#333;line-height:1.5}
+#bill .inv{text-align:right}#bill .inv b{font-size:18px}
+#bill .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin:8px 0 12px;font-size:13px}
+#bill table{width:100%;border-collapse:collapse}
+#bill th{background:#b3261e;color:#fff;padding:6px;font-size:12px;text-align:left}
+#bill td{padding:6px;border-bottom:1px solid #ddd}
+#bill .r{text-align:right}
+#bill .sum{margin-left:auto;width:270px;margin-top:10px}
+#bill .sum div{display:flex;justify-content:space-between;padding:3px 0}
+#bill .sum .gt{border-top:2px solid #000;font-weight:800;font-size:16px;margin-top:3px;padding-top:5px}
+#bill .words{margin-top:10px;font-style:italic;font-size:12px}
+#bill .foot{display:flex;justify-content:space-between;margin-top:46px;font-size:12px}
+#bill .stamp{display:inline-block;border:2px solid #2f855a;color:#2f855a;padding:2px 10px;font-weight:700;transform:rotate(-6deg);margin-top:8px}
+#bill .stamp.d{border-color:#b3261e;color:#b3261e}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}header,.no-print,.panel{display:none!important}
+ .wrap{display:block;padding:0;max-width:none}#bill{box-shadow:none;padding:0}
+ @page{size:A4;margin:12mm}
+}
+
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
+.md{background:#fff;border-radius:12px;width:100%;max-width:920px;padding:14px}
+.md .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.md .bar input{flex:1;min-width:160px}
+.chip{border:1px solid #b3261e;color:#b3261e;background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-size:13px}
+.chip.on{background:#b3261e;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.it{border:1px solid #dde;border-radius:10px;overflow:hidden;cursor:pointer;background:#fafbfc;text-align:center;position:relative}
+.it:hover{border-color:#b3261e;box-shadow:0 0 0 2px #f3c6c3}
+.it .ph{height:100px;display:flex;align-items:center;justify-content:center;font-size:52px;background:#f1f3f6}
+.it .ph img{width:100%;height:100%;object-fit:cover}
+.it .nm{padding:6px 4px;font-size:13px;font-weight:600}
+.it .tp{font-size:11px;color:#777;padding-bottom:6px}
+.it .mg{display:none;padding:4px;gap:3px;flex-direction:column}
+.mgmt .it .mg{display:flex}.mgmt .it{cursor:default}
+.it .mg button,.it .mg label{font-size:11px;padding:4px;border:1px solid #ccd;border-radius:5px;background:#fff;cursor:pointer;display:block}
+.it .mg input[type=number]{padding:3px;font-size:12px}
+.added{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2f855a;color:#fff;padding:8px 18px;border-radius:20px;z-index:60;font-size:14px}
+@media print{.mo{display:none!important}}
+</style>
+</head>
+<body>
+<header class="no-print">
+ <h1>🏍️ Durga Auto Center — Bill Generator</h1>
+ <nav>
+  <button id="t-new" class="on" onclick="tab('new')">New Bill</button>
+  <button id="t-his" onclick="tab('his')">Old Bills</button>
+  <button id="t-set" onclick="tab('set')">Shop Settings</button>
+ </nav>
+</header>
+
+<!-- NEW BILL -->
+<div class="wrap" id="v-new">
+ <div class="panel">
+  <div class="card">
+   <h3>Customer &amp; Bike</h3>
+   <div class="g2">
+    <div><label>Customer name</label><input id="cName" oninput="draw()"></div>
+    <div><label>Phone</label><input id="cPhone" inputmode="tel" oninput="draw()"></div>
+    <div><label>Bike model</label><input id="bModel" placeholder="Splendor, Pulsar..." oninput="draw()"></div>
+    <div><label>Registration no.</label><input id="bReg" placeholder="WB 12 AB 1234" oninput="draw()"></div>
+    <div><label>KM reading</label><input id="bKm" inputmode="numeric" oninput="draw()"></div>
+    <div><label>Date</label><input id="bDate" type="date" oninput="draw()"></div>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Parts &amp; Labour</h3>
+   <div class="row h"><span>Description</span><span>Type</span><span>Qty</span><span>Rate ₹</span><span></span></div>
+   <div id="rows"></div>
+   <button class="btn gr" onclick="openPicker()">📷 Pick item from photos</button>
+   <button class="btn alt sm" onclick="addRow()">+ Type item manually</button>
+  </div>
+  <div class="card">
+   <h3>Discount, Tax &amp; Payment</h3>
+   <div class="g3">
+    <div><label>Discount ₹</label><input id="disc" type="number" min="0" value="0" oninput="draw()"></div>
+    <div><label>GST % (0 = none)</label><input id="gst" type="number" min="0" value="0" oninput="draw()"></div>
+    <div><label>Paid ₹</label><input id="paid" type="number" min="0" placeholder="full" oninput="draw()"></div>
+    <div><label>Payment mode</label><select id="mode" onchange="draw()"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit (Baki)</option></select></div>
+    <div style="grid-column:span 2"><label>Remarks (optional)</label><input id="remark" placeholder="Next service due at ... km" oninput="draw()"></div>
+   </div>
+   <p class="tot" style="margin:10px 0 0">Total: <b id="sTot">₹0</b> &nbsp; Due: <b id="sDue" class="due">₹0</b></p>
+  </div>
+  <button class="btn gr" onclick="save(true)">💾 Save &amp; Print</button>
+  <button class="btn" onclick="save(false)">Save</button>
+  <button class="btn alt" onclick="window.print()">🖨️ Print only</button>
+  <button class="btn alt" onclick="wa()">WhatsApp text</button>
+  <button class="btn gy" onclick="newBill()">New bill</button>
+ </div>
+ <div id="bill"></div>
+</div>
+
+<!-- HISTORY -->
+<div class="wrap hide" id="v-his" style="display:block">
+ <div class="card">
+  <h3>Old Bills</h3>
+  <div class="g3" style="margin-bottom:10px">
+   <input id="q" placeholder="Search name / phone / reg no / bill no" oninput="hist()">
+   <input id="qd" type="month" oninput="hist()">
+   <div><button class="btn sm gr" onclick="csv()">Export Excel (CSV)</button></div>
+  </div>
+  <p id="hsum" style="font-size:14px"></p>
+  <div style="overflow:auto"><table class="h"><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Bike</th><th>Total</th><th>Due</th><th></th></tr></thead><tbody id="hb"></tbody></table></div>
+ </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="wrap hide" id="v-set" style="display:block;max-width:700px">
+ <div class="card">
+  <h3>Shop details (printed on every bill)</h3>
+  <label>Shop name</label><input id="sName" style="margin-bottom:8px">
+  <label>Address</label><textarea id="sAddr" rows="2" style="margin-bottom:8px"></textarea>
+  <div class="g2" style="margin-bottom:8px">
+   <div><label>Phone</label><input id="sPhone"></div>
+   <div><label>GSTIN (optional)</label><input id="sGst"></div>
+  </div>
+  <label>Footer note</label><input id="sNote" style="margin-bottom:8px">
+  <button class="btn gr" onclick="saveShop()">Save settings</button>
+  <hr style="margin:18px 0">
+  <h3>Backup</h3>
+  <p style="font-size:13px;color:#555">Bills are saved in this browser. Take a backup now and then, and use the same browser every time.</p>
+  <button class="btn alt sm" onclick="backup()">Download backup</button>
+  <label style="display:inline-block;margin-left:8px" class="btn gy sm">Restore backup<input type="file" accept=".json" class="hide" onchange="restore(event)"></label>
+ </div>
+</div>
+
+<div class="mo hide no-print" id="picker" onclick="if(event.target===this)closePicker()">
+ <div class="md" id="pbox">
+  <div class="bar">
+   <input id="pq" placeholder="Search item..." oninput="pgrid()">
+   <button class="chip on" data-f="All" onclick="pf(this)">All</button>
+   <button class="chip" data-f="Part" onclick="pf(this)">Parts</button>
+   <button class="chip" data-f="Labour" onclick="pf(this)">Work / Labour</button>
+   <button class="chip" id="mgBtn" onclick="toggleMg()">✏️ Edit items / photos</button>
+   <button class="btn sm" onclick="closePicker()" style="margin:0">Done ✔</button>
+  </div>
+  <div id="newItem" class="hide" style="margin-bottom:10px;padding:8px;background:#f4f5f7;border-radius:8px">
+   <div class="g3"><input id="niN" placeholder="New item name"><select id="niT"><option>Part</option><option>Labour</option></select><input id="niR" type="number" placeholder="Rate ₹ (optional)"></div>
+   <button class="btn sm gr" onclick="addCat()">+ Add to list</button>
+   <label class="btn sm alt" style="display:inline-block;margin-top:4px">📁 Add many photos at once<input type="file" accept="image/*" multiple class="hide" onchange="bulkImg(this)"></label><br><small style="color:#666">File name = item name (e.g. <b>Spark plug.jpg</b>). Same name as existing item = photo set; new name = new item. Or tap 📷 on any item to put its own photo (from gallery/camera).</small>
+  </div>
+  <div class="grid" id="pgrid"></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+let shop=LS.get('dac_shop',{name:'Durga Auto Center',addr:'',phone:'',gstin:'',note:'Thank you! Visit again.'});
+let bills=LS.get('dac_bills',[]);
+let items=[],curId=null,curNo='';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const[a,b,c]=s.split('-');return c+'/'+b+'/'+a};
+function nextNo(){const c=LS.get('dac_counter',0)+1;return 'DAC-'+new Date().getFullYear()+'-'+String(c).padStart(4,'0')}
+function words(n){n=Math.round(n);if(n<=0)return'Zero';
+ const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');
+ const three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+ let s='';const cr=Math.floor(n/1e7);n%=1e7;const la=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
+ if(cr)s+=three(cr)+' Crore ';if(la)s+=two(la)+' Lakh ';if(th)s+=two(th)+' Thousand ';if(n)s+=three(n);return s.trim()}
+
+function tab(t){['new','his','set'].forEach(x=>{$('v-'+x).classList.toggle('hide',x!==t);$('t-'+x).classList.toggle('on',x===t)});
+ if(t==='his')hist();if(t==='set'){$('sName').value=shop.name;$('sAddr').value=shop.addr;$('sPhone').value=shop.phone;$('sGst').value=shop.gstin;$('sNote').value=shop.note}}
+
+function addRow(d='',t='Part',q=1,r=''){items.push({d,t,q,r});rows()}
+function delRow(i){items.splice(i,1);if(!items.length)items.push({d:'',t:'Part',q:1,r:''});rows()}
+function rows(){$('rows').innerHTML=items.map((it,i)=>`<div class="row">
+ <input value="${esc(it.d)}" oninput="items[${i}].d=this.value;draw()" placeholder="Item / work">
+ <select onchange="items[${i}].t=this.value;draw()"><option${it.t==='Part'?' selected':''}>Part</option><option${it.t==='Labour'?' selected':''}>Labour</option></select>
+ <input type="number" min="0" step="any" value="${it.q}" oninput="items[${i}].q=this.value;draw()">
+ <input type="number" min="0" step="any" value="${it.r}" oninput="items[${i}].r=this.value;draw()">
+ <button class="x" onclick="delRow(${i})">✕</button></div>`).join('');draw()}
+
+function calc(){
+ const list=items.filter(i=>i.d.trim()||+i.r);
+ const sub=list.reduce((s,i)=>s+(+i.q||0)*(+i.r||0),0);
+ const disc=Math.min(+$('disc').value||0,sub);
+ const gp=+$('gst').value||0;const gst=(sub-disc)*gp/100;
+ const total=Math.round(sub-disc+gst);
+ const paid=$('paid').value===''?total:Math.min(+$('paid').value,total);
+ return{list,sub,disc,gp,gst,total,paid,due:total-paid}}
+
+function data(){const c=calc();return{id:curId,no:curNo,date:$('bDate').value,name:$('cName').value.trim(),phone:$('cPhone').value.trim(),model:$('bModel').value.trim(),reg:$('bReg').value.trim().toUpperCase(),km:$('bKm').value.trim(),items:c.list,disc:c.disc,gp:c.gp,gst:c.gst,sub:c.sub,total:c.total,paid:c.paid,due:c.due,mode:$('mode').value,remark:$('remark').value.trim()}}
+
+function draw(){const b=data();$('sTot').textContent=inr(b.total);$('sDue').textContent=inr(b.due);$('bill').innerHTML=billHTML(b)}
+function billHTML(b){
+ const r=b.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.d)} <small style="color:#666">${i.t==='Labour'?'(Labour)':''}</small></td><td class="r">${+i.q}</td><td class="r">${inr(+i.r)}</td><td class="r">${inr((+i.q||0)*(+i.r||0))}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:#999;padding:20px">No items yet</td></tr>';
+ return `<div class="top"><div><div class="shop">${esc(shop.name)}</div><div class="sub">${esc(shop.addr).replace(/\n/g,'<br>')}${shop.phone?'<br>Phone: '+esc(shop.phone):''}${shop.gstin?'<br>GSTIN: '+esc(shop.gstin):''}</div></div>
+ <div class="inv"><b>${b.gp>0?'TAX INVOICE':'BILL / CASH MEMO'}</b><div class="sub">No: <b>${esc(b.no||curNo||'—')}</b><br>Date: ${fmtD(b.date)}</div></div></div>
+ <div class="meta"><div><b>Customer:</b> ${esc(b.name)||'—'}</div><div><b>Bike:</b> ${esc(b.model)||'—'}</div>
+ <div><b>Phone:</b> ${esc(b.phone)||'—'}</div><div><b>Reg. No:</b> ${esc(b.reg)||'—'}</div><div></div><div><b>KM:</b> ${esc(b.km)||'—'}</div></div>
+ <table><thead><tr><th style="width:30px">#</th><th>Description</th><th class="r" style="width:50px">Qty</th><th class="r" style="width:90px">Rate</th><th class="r" style="width:100px">Amount</th></tr></thead><tbody>${r}</tbody></table>
+ <div class="sum"><div><span>Subtotal</span><span>${inr(b.sub)}</span></div>
+ ${b.disc?`<div><span>Discount</span><span>- ${inr(b.disc)}</span></div>`:''}
+ ${b.gp?`<div><span>GST @ ${b.gp}%</span><span>${inr(b.gst)}</span></div>`:''}
+ <div class="gt"><span>TOTAL</span><span>${inr(b.total)}</span></div>
+ <div><span>Paid (${esc(b.mode)})</span><span>${inr(b.paid)}</span></div>
+ ${b.due>0?`<div class="due"><span>Balance Due</span><span>${inr(b.due)}</span></div>`:''}</div>
+ <div class="words">Rupees ${words(b.total)} only</div>
+ ${b.total>0?`<div class="stamp ${b.due>0?'d':''}">${b.due>0?'BALANCE DUE':'PAID'}</div>`:''}
+ ${b.remark?`<div style="margin-top:10px"><b>Note:</b> ${esc(b.remark)}</div>`:''}
+ <div class="foot"><div>${esc(shop.note)}</div><div style="text-align:center;border-top:1px solid #000;padding-top:4px;min-width:170px">For ${esc(shop.name)}<br><small>Authorised Signature</small></div></div>`}
+
+function save(print){const b=data();
+ if(!b.items.length){alert('Please add at least one item.');return}
+ if(!curId){curId=Date.now();curNo=nextNo();LS.set('dac_counter',LS.get('dac_counter',0)+1);b.id=curId;b.no=curNo;bills.unshift(b)}
+ else{b.id=curId;b.no=curNo;const i=bills.findIndex(x=>x.id===curId);if(i>=0)bills[i]=b;else bills.unshift(b)}
+ LS.set('dac_bills',bills);draw();if(print)setTimeout(()=>window.print(),100);else alert('Saved: '+curNo)}
+
+function newBill(){curId=null;curNo=nextNo();['cName','cPhone','bModel','bReg','bKm','remark','paid'].forEach(i=>$(i).value='');
+ $('bDate').value=today();$('disc').value=0;$('gst').value=0;$('mode').value='Cash';items=[{d:'',t:'Part',q:1,r:''}];rows()}
+
+function openBill(id){const b=bills.find(x=>x.id===id);if(!b)return;curId=b.id;curNo=b.no;
+ $('cName').value=b.name;$('cPhone').value=b.phone;$('bModel').value=b.model;$('bReg').value=b.reg;$('bKm').value=b.km;$('bDate').value=b.date;
+ $('disc').value=b.disc;$('gst').value=b.gp;$('paid').value=b.paid;$('mode').value=b.mode;$('remark').value=b.remark;
+ items=b.items.map(i=>({...i}));tab('new');rows()}
+function delBill(id){if(confirm('Delete this bill permanently?')){bills=bills.filter(x=>x.id!==id);LS.set('dac_bills',bills);hist()}}
+function hist(){const q=$('q').value.toLowerCase(),m=$('qd').value;
+ const l=bills.filter(b=>(!q||[b.no,b.name,b.phone,b.reg,b.model].join(' ').toLowerCase().includes(q))&&(!m||(b.date||'').startsWith(m)));
+ $('hb').innerHTML=l.map(b=>`<tr><td>${esc(b.no)}</td><td>${fmtD(b.date)}</td><td>${esc(b.name)}<br><small>${esc(b.phone)}</small></td><td>${esc(b.model)}<br><small>${esc(b.reg)}</small></td><td>${inr(b.total)}</td><td class="${b.due>0?'due':''}">${b.due>0?inr(b.due):'—'}</td>
+ <td style="white-space:nowrap"><button class="btn sm alt" onclick="openBill(${b.id})">Open</button><button class="btn sm" onclick="delBill(${b.id})">Del</button></td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:#999">No bills</td></tr>';
+ $('hsum').innerHTML=`<b>${l.length}</b> bills &nbsp;|&nbsp; Total sales: <b>${inr(l.reduce((s,b)=>s+b.total,0))}</b> &nbsp;|&nbsp; Pending due: <b class="due">${inr(l.reduce((s,b)=>s+b.due,0))}</b>`}
+function csv(){const h=['Bill No','Date','Customer','Phone','Bike','Reg No','KM','Items','Subtotal','Discount','GST','Total','Paid','Due','Mode'];
+ const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const rows=bills.map(b=>[b.no,b.date,b.name,b.phone,b.model,b.reg,b.km,b.items.map(i=>i.d+' x'+i.q).join('; '),b.sub,b.disc,Math.round(b.gst),b.total,b.paid,b.due,b.mode].map(q).join(','));
+ dl('﻿'+[h.map(q).join(','),...rows].join('\n'),'durga-bills.csv','text/csv')}
+function dl(t,n,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
+function saveShop(){shop={name:$('sName').value||'Durga Auto Center',addr:$('sAddr').value,phone:$('sPhone').value,gstin:$('sGst').value,note:$('sNote').value};LS.set('dac_shop',shop);draw();alert('Settings saved')}
+function backup(){dl(JSON.stringify({shop,bills,cat,counter:LS.get('dac_counter',0)}),'durga-backup-'+today()+'.json','application/json')}
+function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);shop=d.shop;bills=d.bills;LS.set('dac_shop',shop);LS.set('dac_bills',bills);LS.set('dac_counter',d.counter||0);if(d.cat)LS.set('dac_cat',d.cat);alert('Restored');location.reload()}catch(x){alert('Invalid backup file')}};r.readAsText(f)}
+function wa(){const b=data();if(!b.items.length){alert('Add items first');return}
+ const t=`*${shop.name}*\nBill: ${b.no||curNo}  Date: ${fmtD(b.date)}\nCustomer: ${b.name}  Bike: ${b.model} ${b.reg}\n\n`+b.items.map(i=>`• ${i.d} (${i.q} x ${i.r}) = ${(+i.q||0)*(+i.r||0)}`).join('\n')+`\n\n*Total: ₹${b.total}*`+(b.due>0?`\nPaid: ₹${b.paid}  *Due: ₹${b.due}*`:'\nPaid ✔')+`\n${shop.note}`;
+ const p=b.phone.replace(/\D/g,'');window.open('https://wa.me/'+(p.length===10?'91'+p:p)+'?text='+encodeURIComponent(t),'_blank')}
+
+/* ===== Item picker with photos ===== */
+const DEF=[['Engine oil change','Labour','🛢️'],['Engine oil','Part','🛢️'],['Oil filter','Part','🧴'],['Air filter','Part','🌬️'],['Spark plug','Part','⚡'],['Chain set','Part','⛓️'],['Chain lube & adjust','Labour','🔗'],['Brake pad (front)','Part','🛑'],['Brake pad (rear)','Part','🛑'],['Clutch plate set','Part','⚙️'],['Clutch wire','Part','〰️'],['Accelerator wire','Part','〰️'],['Tyre (front)','Part','🛞'],['Tyre (rear)','Part','🛞'],['Tube','Part','⭕'],['Battery','Part','🔋'],['Puncture repair','Labour','🔧'],['Full service','Labour','🛠️'],['General service','Labour','🧰'],['Washing','Labour','🚿'],['Carburetor cleaning','Labour','🧪'],['Headlight bulb','Part','💡'],['Indicator','Part','🚦'],['Mirror','Part','🪞'],['Engine work','Labour','🔩']];
+let cat=LS.get('dac_cat',null)||DEF.map((d,i)=>({id:i+1,name:d[0],type:d[1],emo:d[2],rate:'',img:''}));
+let pFilter='All',mg=false;
+const saveCat=()=>{try{LS.set('dac_cat',cat)}catch(e){alert('Storage full - remove some photos')}};
+function openPicker(){$('picker').classList.remove('hide');document.body.style.overflow='hidden';pgrid()}
+function closePicker(){$('picker').classList.add('hide');document.body.style.overflow='';mg=false;$('pbox').classList.remove('mgmt');$('newItem').classList.add('hide')}
+function pf(b){pFilter=b.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.toggle('on',x===b));pgrid()}
+function toggleMg(){mg=!mg;$('pbox').classList.toggle('mgmt',mg);$('newItem').classList.toggle('hide',!mg);$('mgBtn').classList.toggle('on',mg)}
+function pgrid(){const q=$('pq').value.toLowerCase();
+ $('pgrid').innerHTML=cat.filter(c=>(pFilter==='All'||c.type===pFilter)&&c.name.toLowerCase().includes(q)).map(c=>`<div class="it" onclick="pick(${c.id})">
+  <div class="ph">${c.img?`<img src="${c.img}">`:'<span style="font-size:12px;color:#999">📷 No photo</span>'}</div><div class="nm">${esc(c.name)}</div><div class="tp">${c.type==='Labour'?'Work':'Part'}${c.rate?' · ₹'+c.rate:''}</div>
+  <div class="mg" onclick="event.stopPropagation()"><label>📷 Photo<input type="file" accept="image/*" class="hide" onchange="setImg(${c.id},this)"></label>
+  <input type="number" placeholder="Rate ₹" value="${c.rate}" onchange="setRate(${c.id},this.value)"><button onclick="delCat(${c.id})">🗑 Remove</button></div></div>`).join('')||'<p style="color:#888">Nothing found</p>'}
+function pick(id){if(mg)return;const c=cat.find(x=>x.id===id);if(!c)return;
+ const last=items[items.length-1];
+ if(last&&!last.d.trim()&&!+last.r){last.d=c.name;last.t=c.type;last.q=1;last.r=c.rate}else items.push({d:c.name,t:c.type,q:1,r:c.rate});
+ rows();const t=document.createElement('div');t.className='added';t.textContent='✔ '+c.name+' added';document.body.appendChild(t);setTimeout(()=>t.remove(),1100)}
+function setRate(id,v){cat.find(x=>x.id===id).rate=v;saveCat();pgrid()}
+function delCat(id){if(confirm('Remove this item from the list?')){cat=cat.filter(x=>x.id!==id);saveCat();pgrid()}}
+function addCat(){const n=$('niN').value.trim();if(!n)return;cat.unshift({id:Date.now(),name:n,type:$('niT').value,emo:'🔧',rate:$('niR').value,img:''});saveCat();$('niN').value='';$('niR').value='';pgrid()}
+function setImg(id,inp){const f=inp.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const m=260,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  cat.find(x=>x.id===id).img=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(u);saveCat();pgrid()};im.src=u}
+
+function readImg(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,260/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};im.onerror=()=>res('');im.src=u})}
+async function bulkImg(inp){let n=0;for(const f of inp.files){const img=await readImg(f);if(!img)continue;
+ const nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();const ex=cat.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+ if(ex)ex.img=img;else cat.unshift({id:Date.now()+n,name:nm,type:'Part',emo:'',rate:'',img});n++}
+ saveCat();pgrid();alert(n+' photos added')}
+
+newBill();
+</script>
+</body>
+</html>
