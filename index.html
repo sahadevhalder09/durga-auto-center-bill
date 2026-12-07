@@ -316,12 +316,12 @@ async function bulkImg(inp){let n=0;for(const f of inp.files){const img=await re
  saveCat();pgrid();alert(n+' photos added')}
 
 /* ===== Round seal (mohor) ===== */
-function seal(){const n=esc(shop.name).toUpperCase(),fs=Math.min(8.2,8.2*17/Math.max(n.length,1));
- return `<svg class="seal" viewBox="0 0 110 110" width="88" height="88" xmlns="http://www.w3.org/2000/svg"><defs><path id="sT" d="M 19,55 A 36,36 0 0 1 91,55"/><path id="sB" d="M 9,55 A 46,46 0 0 0 101,55"/></defs>
- <g fill="none" stroke="#1b3a9a"><circle cx="55" cy="55" r="52" stroke-width="3"/><circle cx="55" cy="55" r="47.5" stroke-width="1"/><circle cx="55" cy="55" r="28" stroke-width="1"/></g>
- <g fill="#1b3a9a" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
- <text font-size="${fs}" letter-spacing=".6"><textPath href="#sT" startOffset="50%">${n}</textPath></text>
- <text font-size="5.6" letter-spacing=".6"><textPath href="#sB" startOffset="50%">★ BIKE SERVICE ★</textPath></text>
+function seal(){const n=esc(shop.name).toUpperCase(),R=37,len=(2*Math.PI*R*0.86).toFixed(1);
+ return `<svg class="seal" viewBox="0 0 110 110" width="92" height="92" xmlns="http://www.w3.org/2000/svg"><defs><path id="sC" d="M 55,${55+R} A ${R},${R} 0 1 1 55,${55-R} A ${R},${R} 0 1 1 55,${55+R}"/></defs>
+ <g fill="none" stroke="#1b3a9a"><circle cx="55" cy="55" r="52" stroke-width="3"/><circle cx="55" cy="55" r="48.5" stroke-width="1"/><circle cx="55" cy="55" r="26" stroke-width="1"/></g>
+ <g fill="#1b3a9a" font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle">
+ <text font-size="12.5"><textPath href="#sC" startOffset="50%" textLength="${len}" lengthAdjust="spacing">${n}</textPath></text>
+ <text x="55" y="97" font-size="8">★</text>
  <text x="55" y="53" font-size="13">★</text><text x="55" y="67" font-size="10.5" letter-spacing="1">D.A.C.</text></g></svg>`}
 
 /* ===== Default photos from photos/ folder ===== */
